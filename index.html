@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="Kami">
+  <title>特别乌啦啦近三年美食地图</title>
+  <meta name="description" content="公开资料整理的特别乌啦啦近三年美食点位地图，包含店名、位置、评价和来源链接。">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --parchment: #f5f4ed;
+      --ivory: #faf9f5;
+      --sand: #e8e6dc;
+      --sand-2: #d8d5c9;
+      --ink: #1d1d1b;
+      --muted: #6f6c64;
+      --stone: #9b978c;
+      --brand: #1b365d;
+      --brand-2: #244b7f;
+      --ochre: #a86f2d;
+      --red: #a94335;
+      --green: #526a4e;
+      --line: #d9d6cc;
+      --shadow: 0 18px 48px rgba(36, 35, 31, 0.08);
+      --serif: "TsangerJinKai02", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+      --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 280px),
+        radial-gradient(circle at 12% 8%, rgba(168,111,45,0.06), transparent 26%),
+        var(--parchment);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .shell {
+      width: calc(100% - 56px);
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 34px 0 70px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 38px;
+      margin-bottom: 54px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--brand);
+      font-weight: 650;
+    }
+
+    .brand-mark::before {
+      content: "";
+      width: 26px;
+      height: 2px;
+      background: var(--brand);
+      display: block;
+    }
+
+    .topbar nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(280px, 0.58fr);
+      gap: 42px;
+      align-items: end;
+      margin-bottom: 34px;
+    }
+
+    .hero > *,
+    .workspace > *,
+    .detail-inner > * {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: clamp(42px, 7vw, 86px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 span {
+      display: block;
+    }
+
+    .hero p {
+      margin: 20px 0 0;
+      max-width: 680px;
+      color: #4f4c45;
+      font-size: 17px;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      line-break: anywhere;
+    }
+
+    .scope-card {
+      border: 1px solid var(--line);
+      background: rgba(250, 249, 245, 0.72);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      padding: 20px 20px 18px;
+    }
+
+    .scope-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--brand);
+      font-size: 13px;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+    }
+
+    .scope-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      line-break: anywhere;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--line);
+      border-radius: 8px;
+      margin: 24px 0 42px;
+    }
+
+    .stat {
+      min-height: 106px;
+      padding: 18px 18px 16px;
+      background: rgba(250, 249, 245, 0.76);
+    }
+
+    .stat b {
+      display: block;
+      color: var(--brand);
+      font-family: var(--serif);
+      font-size: 38px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(330px, 0.65fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .map-panel,
+    .side-panel,
+    .sources-panel {
+      border: 1px solid var(--line);
+      background: rgba(250, 249, 245, 0.8);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .map-panel {
+      position: sticky;
+      top: 18px;
+      overflow: hidden;
+    }
+
+    .map-head,
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px 18px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+    }
+
+    .map-note {
+      color: var(--stone);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .map-wrap {
+      position: relative;
+      aspect-ratio: 1.36;
+      min-height: 430px;
+      background:
+        linear-gradient(135deg, rgba(27,54,93,0.05), transparent 36%),
+        #f8f7f1;
+    }
+
+    #foodMap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      min-height: 100%;
+      background: #e6eadf;
+      font-family: var(--sans);
+    }
+
+    .leaflet-container {
+      color: var(--ink);
+      background: #e6eadf;
+      font-family: var(--sans);
+    }
+
+    .leaflet-control-zoom a {
+      color: var(--brand);
+    }
+
+    .leaflet-control-attribution {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .food-marker-label {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(250, 249, 245, 0.94);
+      color: var(--ink);
+      box-shadow: 0 8px 20px rgba(34, 32, 28, 0.12);
+      font-size: 12px;
+      font-weight: 650;
+      padding: 3px 8px;
+    }
+
+    .food-marker-label::before {
+      display: none;
+    }
+
+    .map-fallback {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      z-index: 460;
+      display: none;
+      max-width: min(390px, calc(100% - 36px));
+      border: 1px solid #e0cfb7;
+      border-radius: 8px;
+      background: rgba(243, 237, 223, 0.94);
+      color: var(--ochre);
+      padding: 10px 12px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .map-fallback.is-visible {
+      display: block;
+    }
+
+    .tooltip {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      z-index: 450;
+      max-width: min(360px, calc(100% - 36px));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(250, 249, 245, 0.94);
+      padding: 13px 14px;
+      box-shadow: 0 12px 32px rgba(34, 32, 28, 0.1);
+    }
+
+    .tooltip b {
+      display: block;
+      color: var(--brand);
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .tooltip span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .side-panel {
+      overflow: hidden;
+    }
+
+    .filter-block {
+      padding: 16px 18px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .filter-block + .filter-block {
+      padding-top: 14px;
+    }
+
+    .filter-title {
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .search-row {
+      position: relative;
+    }
+
+    .search-row svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      color: var(--stone);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--ivory);
+      color: var(--ink);
+      padding: 0 12px 0 38px;
+      outline: none;
+      font-size: 14px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.1);
+    }
+
+    .location-status {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f1efe7;
+      padding: 9px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .location-status.is-ok {
+      border-color: #cbd8c1;
+      background: #eef2e9;
+      color: var(--green);
+    }
+
+    .location-status.is-warn {
+      border-color: #e0cfb7;
+      background: #f3eddf;
+      color: var(--ochre);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--ivory);
+      padding: 6px 12px;
+      color: #4f4c45;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .chip:hover {
+      border-color: #bcb6aa;
+      background: #f0eee6;
+    }
+
+    .chip.is-active {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #fffdf8;
+    }
+
+    .entry-list {
+      max-height: 680px;
+      overflow: auto;
+      padding: 8px 10px 10px;
+    }
+
+    .entry {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .entry + .entry {
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+    }
+
+    .entry.is-selected {
+      background: #eef0ec;
+      border-radius: 8px;
+    }
+
+    .entry-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .entry-badges {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      max-width: 132px;
+    }
+
+    .entry-title b {
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: #e5eadf;
+      color: var(--green);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .distance-badge {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: #e8edf3;
+      color: var(--brand);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .badge.mid {
+      background: #eee5d7;
+      color: var(--ochre);
+    }
+
+    .entry-meta,
+    .entry-quote {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .entry-quote {
+      margin-top: 6px;
+      color: #4d4a44;
+    }
+
+    .detail {
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      background: rgba(250, 249, 245, 0.82);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .detail-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(280px, 0.5fr);
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .detail-main,
+    .detail-aside {
+      background: rgba(250, 249, 245, 0.9);
+      padding: 24px;
+    }
+
+    .detail-main h2 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 500;
+      line-height: 1.14;
+      letter-spacing: 0;
+    }
+
+    .detail-main p {
+      margin: 0;
+      color: #4e4b45;
+      font-size: 16px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .detail-cell {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .detail-cell span {
+      display: block;
+      color: var(--stone);
+      font-size: 12px;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+    }
+
+    .detail-cell b {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .source-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .source-list a {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--ivory);
+      padding: 10px 11px;
+      color: var(--brand);
+      font-size: 13px;
+    }
+
+    .notes {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .sources-panel {
+      margin-top: 22px;
+      padding: 22px 24px;
+    }
+
+    .sources-panel h2 {
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 500;
+    }
+
+    .sources-panel p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .source-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .source-cloud a {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--ivory);
+      padding: 7px 11px;
+      color: #4f4c45;
+      font-size: 13px;
+    }
+
+    .empty {
+      display: none;
+      padding: 22px 18px 26px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .empty.is-visible {
+      display: block;
+    }
+
+    footer {
+      margin-top: 34px;
+      color: var(--stone);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        width: calc(100% - 36px);
+        max-width: 760px;
+        padding-top: 24px;
+      }
+
+      .hero,
+      .workspace,
+      .detail-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .map-panel {
+        position: static;
+      }
+
+      .map-wrap {
+        min-height: 360px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .entry-list {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: calc(100% - 28px);
+        max-width: 460px;
+        padding-bottom: 42px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 38px;
+      }
+
+      .topbar nav {
+        justify-content: flex-start;
+      }
+
+      .hero {
+        gap: 22px;
+      }
+
+      .hero p {
+        font-size: 15px;
+      }
+
+      .hero p,
+      .scope-card p,
+      .detail-main p,
+      .entry-quote,
+      .notes,
+      .sources-panel p {
+        word-break: break-all;
+      }
+
+      h1 {
+        font-size: 38px;
+        line-height: 1.12;
+      }
+
+      .stats,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat {
+        min-height: 86px;
+      }
+
+      .map-head,
+      .side-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .map-note {
+        text-align: left;
+      }
+
+      .map-wrap {
+        min-height: 300px;
+      }
+
+      .detail-main,
+      .detail-aside,
+      .sources-panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">公开索引精选</div>
+      <nav aria-label="页面导航">
+        <a href="#map">地图</a>
+        <a href="#detail">详情</a>
+        <a href="#sources">来源</a>
+      </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title"><span>特别乌啦啦近三年</span><span>美食地图</span></h1>
+        <p>按 2023-06-08 至 2026-06-08 的公开资料整理，优先收录能确认店名或明确点位的样本；部分公开视频只有城市与菜品线索，会清楚标为待核验点位。</p>
+      </div>
+      <aside class="scope-card" aria-label="数据口径">
+        <strong>Data Window</strong>
+        <p>时间按北京时间理解；官方抖音/微博/B 站视频标题和可见文稿优先，地方媒体与平台转述用于补足店名、地址和背景。</p>
+      </aside>
+    </section>
+
+    <section class="stats" aria-label="数据概览">
+      <div class="stat"><b id="statCount">0</b><span>高置信点位</span></div>
+      <div class="stat"><b id="statCities">0</b><span>覆盖城市</span></div>
+      <div class="stat"><b id="statFoods">0</b><span>美食标签</span></div>
+      <div class="stat"><b>3 年</b><span>公开资料窗口</span></div>
+    </section>
+
+    <section id="map" class="workspace">
+      <article class="map-panel" aria-label="美食点位地图">
+        <div class="map-head">
+          <div class="eyebrow">Food Trace Map</div>
+          <div class="map-note">OpenStreetMap 在线底图 · 可拖动缩放</div>
+        </div>
+        <div class="map-wrap">
+          <div id="foodMap" role="application" aria-label="可拖动缩放的特别乌啦啦近三年美食点位地图"></div>
+          <div class="map-fallback" id="mapFallback">在线地图底图暂时没有加载成功；点位列表和详情仍可使用。</div>
+          <div class="tooltip" id="mapTooltip" aria-live="polite">
+            <b>选择一个点位</b>
+            <span>点击地图或右侧条目查看店名、位置、评价和来源。</span>
+          </div>
+        </div>
+      </article>
+
+      <aside class="side-panel" aria-label="筛选和列表">
+        <div class="side-head">
+          <div>
+            <div class="eyebrow">Filters</div>
+          </div>
+          <div class="map-note"><span id="visibleCount">0</span> 个点位</div>
+        </div>
+        <div class="filter-block">
+          <label class="filter-title" for="spotSearch">模糊搜索</label>
+          <div class="search-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6Zm5.2-2.1 4.3 4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <input class="search-input" id="spotSearch" type="search" autocomplete="off" placeholder="店名 / 地点 / 美食">
+          </div>
+          <div class="location-status" id="locationStatus">正在请求位置权限，用于按距离排序。</div>
+        </div>
+        <div class="filter-block">
+          <div class="filter-title">城市</div>
+          <div class="chips" id="cityFilters"></div>
+        </div>
+        <div class="filter-block">
+          <div class="filter-title">美食标签</div>
+          <div class="chips" id="foodFilters"></div>
+        </div>
+        <div class="entry-list" id="entryList"></div>
+        <div class="empty" id="emptyState">当前筛选没有匹配点位，切回“全部”会更开阔。</div>
+      </aside>
+    </section>
+
+    <section id="detail" class="detail" aria-label="点位详情">
+      <div class="detail-inner">
+        <div class="detail-main">
+          <div class="eyebrow" id="detailDate">Date</div>
+          <h2 id="detailTitle">选择一个点位</h2>
+          <p id="detailReview">地图和列表都可以点击；这里会显示特别乌啦啦在公开视频标题、文稿或转述中留下的评价短句。</p>
+          <div class="detail-grid">
+            <div class="detail-cell"><span>店名</span><b id="detailShop">-</b></div>
+            <div class="detail-cell"><span>位置</span><b id="detailLocation">-</b></div>
+            <div class="detail-cell"><span>美食</span><b id="detailFood">-</b></div>
+          </div>
+        </div>
+        <aside class="detail-aside">
+          <div class="eyebrow">Sources</div>
+          <div class="source-list" id="detailSources"></div>
+          <div class="notes" id="detailNotes"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="sources" class="sources-panel">
+      <h2>来源与边界</h2>
+      <p>本页只整理公开可访问资料，不使用登录态、付费数据或规避平台限制的抓取。抖音、微博、B 站公开标题用于确认发布时间和原始表达，地方媒体与公开转述用于补足店名、地址和传播背景。</p>
+      <div class="source-cloud">
+        <a href="https://www.douyin.com/user/MS4wLjABAAAA06cB2RlRk7OHa9kgABE5o1nftc0LTCwGgqnZjp0DRXw" target="_blank" rel="noreferrer">特别乌啦啦抖音主页</a>
+        <a href="https://weibo.com/u/6457985425" target="_blank" rel="noreferrer">特别乌啦啦微博</a>
+        <a href="https://toobigdata.com/douyin/77243783127/" target="_blank" rel="noreferrer">TooBigData 账号资料</a>
+        <a href="https://news.sina.com.cn/zx/gj/2026-01-08/doc-inhfpfxf4385226.shtml" target="_blank" rel="noreferrer">包头东河报道</a>
+        <a href="https://www.thepaper.cn/newsDetail_forward_31464501" target="_blank" rel="noreferrer">包头烧卖报道</a>
+        <a href="https://www.sohu.com/a/957521290_121286085" target="_blank" rel="noreferrer">郑州炒八掺报道</a>
+        <a href="https://www.sohu.com/a/869393386_121124450" target="_blank" rel="noreferrer">商洛录录包子报道</a>
+        <a href="https://m.thepaper.cn/newsDetail_forward_31561931" target="_blank" rel="noreferrer">温州鹿城清单</a>
+        <a href="https://www.sohu.com/a/928194056_121123788" target="_blank" rel="noreferrer">贵阳美食清单</a>
+        <a href="https://www.sohu.com/a/800306600_121123863" target="_blank" rel="noreferrer">兰溪卸勇牛肉面报道</a>
+        <a href="https://www.tzzx.net/1/39525/2024/04/32635456.html" target="_blank" rel="noreferrer">滕州美食清单</a>
+        <a href="https://static.lhrb.com.cn/files/app/lhapp/html/News/202404/08/99140901.html?_t=1712538004" target="_blank" rel="noreferrer">北舞渡胡辣汤报道</a>
+        <a href="https://m.thepaper.cn/newsDetail_forward_30365227" target="_blank" rel="noreferrer">东莞烧鹅报道</a>
+        <a href="https://space.bilibili.com/498758783" target="_blank" rel="noreferrer">特别乌啦啦 B 站主页</a>
+      </div>
+    </section>
+
+    <footer>
+      生成日期：2026-06-08。坐标为公开地址、商圈或城市中心的近似点，仅服务于可视化浏览；实际到店请以官方地图和店铺现况为准。
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const entries = [
+      {
+        id: "liyuan-zhanpian",
+        date: "2026-05-21",
+        videoTitle: "花172元在榆次吃丽园蘸片",
+        food: "蘸片 / 带鱼 / 拉面",
+        tags: ["面食", "地方菜"],
+        shopName: "丽园蘸片",
+        province: "山西",
+        city: "晋中",
+        addressOrArea: "榆次区，公开视频文稿提到从太原到榆次探店",
+        lat: 37.697,
+        lng: 112.738,
+        subjectiveReview: "文稿里反复说带鱼和送的拉面“挺好吃”，整体是一次榆次探店。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "抖音单条页可见文稿与发布时间", url: "https://www.douyin.com/shipin/7276282501193091133" }
+        ],
+        notes: "公开视频页可见店名、发布时间和文稿；未找到稳定公开门牌，坐标取榆次城区近似点。"
+      },
+      {
+        id: "sunqiang-huicai",
+        date: "2026-01-11",
+        videoTitle: "酸菜粉条土豆真的比肉还好吃",
+        food: "五花肉猪黑肉烩酸菜",
+        tags: ["地方菜", "肉食"],
+        shopName: "孙强烩菜馆",
+        province: "内蒙古",
+        city: "包头",
+        addressOrArea: "东河区沙尔沁镇邓家营子村",
+        lat: 40.576,
+        lng: 110.043,
+        subjectiveReview: "视频标题把酸菜、粉条、土豆放到比肉更好吃的位置，指向朴素但扎实的地道味。",
+        confidence: "高",
+        sourceUrls: [
+          { label: "特别乌啦啦微博视频标题", url: "https://weibo.com/u/6457985425" },
+          { label: "新浪新闻：包头东河孙强烩菜馆", url: "https://news.sina.com.cn/zx/gj/2026-01-08/doc-inhfpfxf4385226.shtml" }
+        ],
+        notes: "微博标题确认评价短句，地方报道补足店名与村镇位置。"
+      },
+      {
+        id: "deliyuan-shaomai",
+        date: "2026-01-04",
+        videoTitle: "早起在包头吃个烧卖，真的是太爽了",
+        food: "烧卖 / 羊杂 / 土豆",
+        tags: ["早餐", "面点", "肉食"],
+        shopName: "德利源烧麦",
+        province: "内蒙古",
+        city: "包头",
+        addressOrArea: "青山区乌审道烧卖一条街附近",
+        lat: 40.653,
+        lng: 109.836,
+        subjectiveReview: "“太爽了”是视频标题里的核心判断，地方报道也把烧卖写成一次味蕾暴击。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "特别乌啦啦微博视频标题", url: "https://weibo.com/u/6457985425" },
+          { label: "澎湃新闻：包头烧卖味蕾暴击", url: "https://www.thepaper.cn/newsDetail_forward_31464501" }
+        ],
+        notes: "公开检索结果中出现德利源烧麦与乌啦啦同款表述；点位取乌审道烧卖一条街近似区域。"
+      },
+      {
+        id: "lulu-baozi",
+        date: "2026-03-04",
+        videoTitle: "这种吃法你们肯定没见过",
+        food: "粉条豆腐馅包子 / 红油蘸汁",
+        tags: ["早餐", "面点"],
+        shopName: "录录包子",
+        province: "陕西",
+        city: "商洛",
+        addressOrArea: "商州区老城区",
+        lat: 33.868,
+        lng: 109.940,
+        subjectiveReview: "标题强调这种吃法少见，报道描述他体验后让四十年老店迅速出圈。",
+        confidence: "高",
+        sourceUrls: [
+          { label: "商洛日报转搜狐：录录包子出圈", url: "https://www.sohu.com/a/869393386_121124450" },
+          { label: "特别乌啦啦微博视频列表", url: "https://weibo.com/u/6457985425?tabtype=newVideo" }
+        ],
+        notes: "地方报道给出原视频发布时间、店名、品类与传播背景；微博列表可见同题视频。"
+      },
+      {
+        id: "huangfu-zhoufan",
+        date: "2026-04-01",
+        videoTitle: "在温州吃小海鲜，江蟹生无敌好吃",
+        food: "小海鲜 / 江蟹生",
+        tags: ["海鲜", "地方菜"],
+        shopName: "黄府粥饭",
+        province: "浙江",
+        city: "温州",
+        addressOrArea: "鹿城区锦绣路971号",
+        lat: 27.994,
+        lng: 120.673,
+        subjectiveReview: "“江蟹生无敌好吃”是公开视频标题的直接评价，锋利、明确，也很乌啦啦。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "特别乌啦啦微博视频标题", url: "https://weibo.com/u/6457985425" },
+          { label: "温州鹿城同款清单", url: "https://m.thepaper.cn/newsDetail_forward_31561931" }
+        ],
+        notes: "鹿城清单列出多家同款店；此处按清单中小海鲜相关店名归并，建议到店前二次核对。"
+      },
+      {
+        id: "huimin-zaocan",
+        date: "2026-03-19",
+        videoTitle: "花35元在温州吃糯米饭，太香了",
+        food: "糯米饭 / 早餐",
+        tags: ["早餐", "米饭"],
+        shopName: "惠民早餐店",
+        province: "浙江",
+        city: "温州",
+        addressOrArea: "鹿城区矮凳桥228号",
+        lat: 27.988,
+        lng: 120.695,
+        subjectiveReview: "公开视频标题用“太香了”概括糯米饭体验，是非常明确的正向评价。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "特别乌啦啦抖音主页公开标题", url: "https://www.douyin.com/user/MS4wLjABAAAA06cB2RlRk7OHa9kgABE5o1nftc0LTCwGgqnZjp0DRXw" },
+          { label: "温州鹿城同款清单", url: "https://m.thepaper.cn/newsDetail_forward_31561931" }
+        ],
+        notes: "抖音主页索引可见温州糯米饭标题；鹿城清单补足店名与地址。"
+      },
+      {
+        id: "shihui-xiaochi",
+        date: "2025-10-09",
+        videoTitle: "在郑州吃炒八掺",
+        food: "炒八掺 / 烩面坯 / 火腿肠 / 鸡蛋",
+        tags: ["小吃", "面食"],
+        shopName: "实惠小吃店",
+        province: "河南",
+        city: "郑州",
+        addressOrArea: "金水区政七街居民楼下",
+        lat: 34.777,
+        lng: 113.681,
+        subjectiveReview: "这条视频让炒八掺成为外地游客专程打卡的小吃，公开报道把它称作火遍全国的郑州味道。",
+        confidence: "高",
+        sourceUrls: [
+          { label: "郑州晚报转搜狐：炒八掺火遍全国", url: "https://www.sohu.com/a/957521290_121286085" },
+          { label: "中华网河南：郑州小店刷屏", url: "https://henan.china.com/m/news/hot/2025/1031/2530699558.html" }
+        ],
+        notes: "报道确认特别乌啦啦探店、店名、位置和发布时间；评价来自传播后公开叙述而非完整原文稿。"
+      },
+      {
+        id: "liangjia-laziji",
+        date: "2025-12-17",
+        videoTitle: "花198元吃贵州辣子鸡，狂炫8斤",
+        food: "贵州辣子鸡",
+        tags: ["地方菜", "肉食"],
+        shopName: "梁家辣子鸡",
+        province: "贵州",
+        city: "贵阳",
+        addressOrArea: "贵阳老城美食片区，公开清单未稳定暴露门牌",
+        lat: 26.585,
+        lng: 106.713,
+        subjectiveReview: "标题里的“狂炫8斤”是最直接的体验判断，强调分量、香辣和停不下筷。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "特别乌啦啦微博视频标题", url: "https://weibo.com/u/6457985425" },
+          { label: "贵阳同款美食清单", url: "https://www.sohu.com/a/928194056_121123788" }
+        ],
+        notes: "微博确认视频标题和日期；二次清单给出同款店名，门牌需到店前复核。"
+      },
+      {
+        id: "laonai-kaorou",
+        date: "2025-12-14",
+        videoTitle: "在贵阳吃竹签烤肉，折耳根蘸水实在太爽",
+        food: "竹签烤肉 / 折耳根蘸水",
+        tags: ["烧烤", "地方菜"],
+        shopName: "老奶烤肉",
+        province: "贵州",
+        city: "贵阳",
+        addressOrArea: "贵阳老城夜市片区，公开清单未稳定暴露门牌",
+        lat: 26.579,
+        lng: 106.706,
+        subjectiveReview: "他把折耳根蘸水称作“实在太爽”，评价重心落在蘸水和街头烟火气。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "特别乌啦啦微博视频标题", url: "https://weibo.com/u/6457985425" },
+          { label: "贵阳同款美食清单", url: "https://www.sohu.com/a/928194056_121123788" }
+        ],
+        notes: "店名来自公开同款清单；点位按贵阳老城夜市片区近似展示。"
+      },
+      {
+        id: "longjia-niuroufen",
+        date: "2025-06-27",
+        videoTitle: "花53元在贵阳嗦两碗牛肉粉",
+        food: "牛肉粉",
+        tags: ["米粉", "早餐"],
+        shopName: "龙家牛肉粉",
+        province: "贵州",
+        city: "贵阳",
+        addressOrArea: "贵阳老城粉面片区，公开清单未稳定暴露门牌",
+        lat: 26.573,
+        lng: 106.719,
+        subjectiveReview: "公开视频标题和转述都把重点放在“辣椒使劲放”，是典型贵阳粉面吃法的爽点。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "特别乌啦啦微博视频列表", url: "https://weibo.com/u/6457985425?tabtype=newVideo" },
+          { label: "贵阳同款美食清单", url: "https://www.sohu.com/a/928194056_121123788" }
+        ],
+        notes: "微博列表确认日期与主题；店名来自公开同款清单，坐标为片区近似点。"
+      },
+      {
+        id: "xieyong-niuroumian",
+        date: "2024-08-12",
+        videoTitle: "专程来兰溪吃卸勇牛肉面",
+        food: "牛肉面 / 腰花拼盘炒面 / 香肠炒面",
+        tags: ["面食", "地方菜"],
+        shopName: "卸勇牛肉面",
+        province: "浙江",
+        city: "金华",
+        addressOrArea: "兰溪溪西老街巷子里",
+        lat: 29.208,
+        lng: 119.459,
+        subjectiveReview: "公开转述称他专程来吃，报道里的推荐重点是牛肉面和炒面“非常推荐”。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "搜狐：千万粉丝博主专程来兰溪吃卸勇牛肉面", url: "https://www.sohu.com/a/800306600_121123863" }
+        ],
+        notes: "报道确认特别乌啦啦到店、店名和菜品；坐标取兰溪溪西老街近似点。"
+      },
+      {
+        id: "beixin-huahai-laziji",
+        date: "2024-04-22",
+        videoTitle: "花42元在滕州吃辣子鸡拌面",
+        food: "辣子鸡拌面",
+        tags: ["面食", "地方菜", "肉食"],
+        shopName: "北辛花海农家乐",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "红荷路明王居北辛花海西门",
+        lat: 35.102,
+        lng: 117.153,
+        subjectiveReview: "公开视频标题里的“大口干面实在太爽了”是很明确的正向体验。",
+        confidence: "中高",
+        sourceUrls: [
+          { label: "滕州在线：跟着乌啦啦打卡北辛街道美食", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" },
+          { label: "B站搜索：花42元在滕州吃辣子鸡拌面", url: "https://search.bilibili.com/all?keyword=%E8%8A%B142%E5%85%83%E5%9C%A8%E6%BB%95%E5%B7%9E%E5%90%83%E8%BE%A3%E5%AD%90%E9%B8%A1%E6%8B%8C%E9%9D%A2" }
+        ],
+        notes: "视频标题确认菜品与评价；北辛街道公开清单补足店名与地址。"
+      },
+      {
+        id: "nongjia-chaoji",
+        date: "2024-04-23",
+        videoTitle: "跟着乌啦啦打卡滕州辣子鸡",
+        food: "滕州辣子鸡",
+        tags: ["地方菜", "肉食"],
+        shopName: "农家炒鸡店",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "滕平路高架桥下路北",
+        lat: 35.088,
+        lng: 117.159,
+        subjectiveReview: "北辛街道把它放在乌啦啦带火的滕州辣子鸡线路里，主打麻辣鲜香。",
+        confidence: "中",
+        sourceUrls: [
+          { label: "滕州在线：北辛街道美食清单", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" }
+        ],
+        notes: "地方公开清单提供店名和地址；作为乌啦啦滕州系列延展点位展示。"
+      },
+      {
+        id: "rujia-sancan",
+        date: "2024-04-23",
+        videoTitle: "跟着乌啦啦打卡滕州辣子鸡",
+        food: "滕州辣子鸡",
+        tags: ["地方菜", "肉食"],
+        shopName: "如家三餐",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "育才路西首路南",
+        lat: 35.090,
+        lng: 117.166,
+        subjectiveReview: "作为北辛街道推荐的滕州辣子鸡点位，主观评价归入“麻辣鲜香”的滕州线索。",
+        confidence: "中",
+        sourceUrls: [
+          { label: "滕州在线：北辛街道美食清单", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" }
+        ],
+        notes: "公开清单补足店名与地址；非单条视频逐字文稿。"
+      },
+      {
+        id: "dongguo-yangtang-laziji",
+        date: "2024-04-23",
+        videoTitle: "跟着乌啦啦打卡滕州特色餐馆",
+        food: "羊汤 / 辣子鸡",
+        tags: ["地方菜", "早餐", "肉食"],
+        shopName: "东郭羊汤辣子鸡",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "伦达市场北区",
+        lat: 35.079,
+        lng: 117.168,
+        subjectiveReview: "北辛街道清单把羊汤、辣子鸡列为乌啦啦打卡热度下的特色餐馆。",
+        confidence: "中",
+        sourceUrls: [
+          { label: "滕州在线：北辛街道美食清单", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" }
+        ],
+        notes: "公开清单提供店名和地址；坐标按伦达市场片区近似。"
+      },
+      {
+        id: "laogan-caijianbing",
+        date: "2024-04-23",
+        videoTitle: "跟着乌啦啦打卡滕州菜煎饼",
+        food: "滕州菜煎饼",
+        tags: ["小吃", "面食", "早餐"],
+        shopName: "老甘菜煎饼",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "新华后街47号",
+        lat: 35.086,
+        lng: 117.161,
+        subjectiveReview: "北辛街道将菜煎饼列入乌啦啦带热的滕州特色，主打热乎、咸香、馅料丰富。",
+        confidence: "中",
+        sourceUrls: [
+          { label: "滕州在线：北辛街道美食清单", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" }
+        ],
+        notes: "公开清单补足店名与门牌；作为滕州菜煎饼线路点位。"
+      },
+      {
+        id: "yangjia-caijianbing",
+        date: "2024-04-23",
+        videoTitle: "跟着乌啦啦打卡滕州菜煎饼",
+        food: "滕州菜煎饼",
+        tags: ["小吃", "面食", "早餐"],
+        shopName: "杨家菜煎饼",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "北辛街道北关街19号",
+        lat: 35.087,
+        lng: 117.158,
+        subjectiveReview: "地方清单把它放在乌啦啦打卡后的菜煎饼热度中，适合看作滕州小吃点位。",
+        confidence: "中",
+        sourceUrls: [
+          { label: "滕州在线：北辛街道美食清单", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" }
+        ],
+        notes: "公开清单提供店名与地址；坐标为北关街近似点。"
+      },
+      {
+        id: "lijichaoxianmian",
+        date: "2024-04-23",
+        videoTitle: "跟着乌啦啦打卡滕州大肉手擀面",
+        food: "大肉手擀面 / 朝鲜面",
+        tags: ["面食", "地方菜"],
+        shopName: "李记朝鲜面",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "翠湖天地南门对过",
+        lat: 35.085,
+        lng: 117.170,
+        subjectiveReview: "北辛街道清单把大肉手擀面列为乌啦啦带动的滕州面食线路。",
+        confidence: "中",
+        sourceUrls: [
+          { label: "滕州在线：北辛街道美食清单", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" }
+        ],
+        notes: "公开清单提供店名与地址；非单条视频逐字文稿。"
+      },
+      {
+        id: "tengzhou-yelatang",
+        date: "2024-04-23",
+        videoTitle: "跟着乌啦啦打卡滕州白粥夜辣汤",
+        food: "白粥 / 夜辣汤 / 烧烤",
+        tags: ["早餐", "烧烤", "小吃"],
+        shopName: "滕粥夜辣汤烧烤",
+        province: "山东",
+        city: "滕州",
+        addressOrArea: "新兴北路维也纳酒店北红绿灯东20米路北",
+        lat: 35.095,
+        lng: 117.154,
+        subjectiveReview: "地方清单把白粥和夜辣汤归入乌啦啦打卡后的滕州夜宵早餐线索。",
+        confidence: "中",
+        sourceUrls: [
+          { label: "滕州在线：北辛街道美食清单", url: "https://www.tzzx.net/1/39525/2024/04/32635456.html" }
+        ],
+        notes: "公开清单提供店名和地址；坐标取新兴北路片区近似点。"
+      },
+      {
+        id: "beiwudu-hulatang",
+        date: "2024-04-04",
+        videoTitle: "花52元在北舞渡吃胡辣汤",
+        food: "北舞渡胡辣汤 / 水煎包",
+        tags: ["早餐", "小吃", "地方菜"],
+        shopName: "北舞渡胡辣汤公开视频点位（店名待核验）",
+        province: "河南",
+        city: "漯河",
+        addressOrArea: "舞阳县北舞渡镇",
+        lat: 33.586,
+        lng: 113.627,
+        subjectiveReview: "公开转述写到他“被北舞渡胡辣汤香到了”，视频标题也称水煎包配胡辣汤实在太好吃。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "漯河日报：北舞渡胡辣汤与乌啦啦打卡", url: "https://static.lhrb.com.cn/files/app/lhapp/html/News/202404/08/99140901.html?_t=1712538004" },
+          { label: "B站搜索：花52元在北舞渡吃胡辣汤", url: "https://search.bilibili.com/all?keyword=%E8%8A%B152%E5%85%83%E5%9C%A8%E5%8C%97%E8%88%9E%E6%B8%A1%E5%90%83%E8%83%A1%E8%BE%A3%E6%B1%A4" }
+        ],
+        notes: "公开资料确认镇区和品类，但未稳定暴露具体店名，坐标取北舞渡镇。"
+      },
+      {
+        id: "tianjin-baozi",
+        date: "2023-10-05",
+        videoTitle: "花200元在天津吃四斤包子",
+        food: "天津包子",
+        tags: ["面点", "早餐", "小吃"],
+        shopName: "天津包子公开视频点位（店名待核验）",
+        province: "天津",
+        city: "天津",
+        addressOrArea: "天津城区，公开视频未稳定暴露具体店名",
+        lat: 39.125,
+        lng: 117.190,
+        subjectiveReview: "公开视频标题直接给出“味道好极了”，是明确正向评价。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "B站：花200元在天津吃四斤包子", url: "https://www.bilibili.com/video/BV1tC4y1V7HN" }
+        ],
+        notes: "视频标题确认日期、城市、品类与评价；店名待核验，坐标取天津城区。"
+      },
+      {
+        id: "zunyi-yangroufen",
+        date: "2023-11-16",
+        videoTitle: "花30元在遵义嗦两碗加肉的羊肉粉",
+        food: "遵义羊肉粉",
+        tags: ["米粉", "早餐", "地方菜"],
+        shopName: "遵义羊肉粉公开视频点位（店名待核验）",
+        province: "贵州",
+        city: "遵义",
+        addressOrArea: "遵义城区，公开视频未稳定暴露具体店名",
+        lat: 27.725,
+        lng: 106.927,
+        subjectiveReview: "标题把重点放在“两碗加肉”和“遵义人的热情超乎想象”，偏向强体验感。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "B站：花30元在遵义嗦羊肉粉", url: "https://www.bilibili.com/video/BV12H4y1i7wf/" }
+        ],
+        notes: "视频标题确认日期、城市和品类；店名待核验，坐标取遵义城区。"
+      },
+      {
+        id: "fuzhou-cai",
+        date: "2023-07-05",
+        videoTitle: "花292元吃地道福州菜",
+        food: "福州菜",
+        tags: ["地方菜"],
+        shopName: "福州菜公开视频点位（店名待核验）",
+        province: "福建",
+        city: "福州",
+        addressOrArea: "福州城区，公开视频标题称“好吃不怕巷子深”",
+        lat: 26.075,
+        lng: 119.296,
+        subjectiveReview: "标题里的“好吃不怕巷子深”说明这是一家偏小巷、值得找的福州菜点位。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "B站搜索：花292元吃地道福州菜", url: "https://search.bilibili.com/all?keyword=%E8%8A%B1292%E5%85%83%E5%90%83%E5%9C%B0%E9%81%93%E7%A6%8F%E5%B7%9E%E8%8F%9C" }
+        ],
+        notes: "公开视频标题确认时间、城市和主观评价；店名待核验，坐标取福州城区。"
+      },
+      {
+        id: "taizhou-xiaohaixian",
+        date: "2024-02-07",
+        videoTitle: "花200元吃台州小海鲜",
+        food: "台州小海鲜",
+        tags: ["海鲜", "地方菜"],
+        shopName: "台州小海鲜公开视频点位（店名待核验）",
+        province: "浙江",
+        city: "台州",
+        addressOrArea: "台州城区或海鲜餐馆片区，公开视频未稳定暴露具体店名",
+        lat: 28.656,
+        lng: 121.420,
+        subjectiveReview: "标题称“8个硬菜吃到爽”，评价集中在丰盛和满足感。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "B站搜索：花200元吃台州小海鲜", url: "https://search.bilibili.com/all?keyword=%E8%8A%B1200%E5%85%83%E5%90%83%E5%8F%B0%E5%B7%9E%E5%B0%8F%E6%B5%B7%E9%B2%9C" }
+        ],
+        notes: "视频标题确认日期、城市、品类和评价；店名待核验。"
+      },
+      {
+        id: "beijing-hutong-jiacai",
+        date: "2024-03-19",
+        videoTitle: "花280元在北京吃胡同家常菜",
+        food: "北京胡同家常菜",
+        tags: ["地方菜", "肉食"],
+        shopName: "北京胡同家常菜公开视频点位（店名待核验）",
+        province: "北京",
+        city: "北京",
+        addressOrArea: "北京胡同餐馆片区，公开视频未稳定暴露具体店名",
+        lat: 39.931,
+        lng: 116.407,
+        subjectiveReview: "标题说“大口吃肉大口喝酒简直太带劲”，评价非常直接。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "B站搜索：花280元在北京吃胡同家常菜", url: "https://search.bilibili.com/all?keyword=%E8%8A%B1280%E5%85%83%E5%9C%A8%E5%8C%97%E4%BA%AC%E5%90%83%E8%83%A1%E5%90%8C%E5%AE%B6%E5%B8%B8%E8%8F%9C" }
+        ],
+        notes: "视频标题确认日期、城市、品类和评价；店名待核验。"
+      },
+      {
+        id: "zhengzhou-laoshi-chaomian",
+        date: "2024-03-21",
+        videoTitle: "花22元吃郑州超大份老式炒面",
+        food: "老式炒面",
+        tags: ["面食", "小吃"],
+        shopName: "郑州老式炒面公开视频点位（店名待核验）",
+        province: "河南",
+        city: "郑州",
+        addressOrArea: "郑州城区，公开视频未稳定暴露具体店名",
+        lat: 34.747,
+        lng: 113.625,
+        subjectiveReview: "标题连用“超”强调分量，“吃不完真的吃不完”是典型乌啦啦式体验表达。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "B站搜索：花22元吃郑州老式炒面", url: "https://search.bilibili.com/all?keyword=%E8%8A%B122%E5%85%83%E5%90%83%E9%83%91%E5%B7%9E%E8%80%81%E5%BC%8F%E7%82%92%E9%9D%A2" }
+        ],
+        notes: "视频标题确认日期、城市、品类和评价；店名待核验。"
+      },
+      {
+        id: "dongguan-shaoe",
+        date: "2025-03-10",
+        videoTitle: "乌啦啦在东莞狂炫烧鹅腿",
+        food: "东莞烧鹅 / 汤濑粉",
+        tags: ["肉食", "地方菜"],
+        shopName: "东莞东城烧鹅店（店名待核验）",
+        province: "广东",
+        city: "东莞",
+        addressOrArea: "东莞东城烧鹅店，地方报道未披露店名",
+        lat: 23.029,
+        lng: 113.779,
+        subjectiveReview: "报道写他强力推荐“各位我真的没开玩笑，赶紧来东莞”，并称汤濑粉也很对味。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "澎湃新闻：乌啦啦狂炫东莞烧鹅腿", url: "https://m.thepaper.cn/newsDetail_forward_30365227" }
+        ],
+        notes: "地方报道确认视频、城市片区和菜品，但未公开店名；坐标取东城片区。"
+      },
+      {
+        id: "dalian-malan-haixian",
+        date: "2025-05-11",
+        videoTitle: "花755.4元在大连逛马栏市场吃大连海鲜",
+        food: "大连海鲜 / 马栏市场",
+        tags: ["海鲜", "市场"],
+        shopName: "马栏市场海鲜点位",
+        province: "辽宁",
+        city: "大连",
+        addressOrArea: "沙河口区马栏市场",
+        lat: 38.914,
+        lng: 121.562,
+        subjectiveReview: "标题强调第一次吃到奇奇怪怪的蝼蛄，是市场型海鲜探索点。",
+        confidence: "视频点位",
+        sourceUrls: [
+          { label: "B站搜索：花755.4元在大连逛马栏市场", url: "https://search.bilibili.com/all?keyword=%E8%8A%B1755.4%E5%85%83%E5%9C%A8%E5%A4%A7%E8%BF%9E%E9%80%9B%E9%A9%AC%E6%A0%8F%E5%B8%82%E5%9C%BA" }
+        ],
+        notes: "公开视频标题确认市场、城市和品类；坐标取马栏市场片区。"
+      }
+    ];
+
+    const state = {
+      city: "全部",
+      tag: "全部",
+      query: "",
+      selectedId: entries[0].id,
+      userLocation: null,
+      userSelected: false,
+      mapFitKey: "",
+      lastMapSelectedId: ""
+    };
+
+    entries.forEach((entry, index) => {
+      entry.rank = index;
+    });
+
+    let foodMap = null;
+    let markerLayer = null;
+    let mapReady = false;
+
+    const mapFallback = document.getElementById("mapFallback");
+    const cityFilters = document.getElementById("cityFilters");
+    const foodFilters = document.getElementById("foodFilters");
+    const searchInput = document.getElementById("spotSearch");
+    const locationStatus = document.getElementById("locationStatus");
+    const entryList = document.getElementById("entryList");
+    const visibleCount = document.getElementById("visibleCount");
+    const emptyState = document.getElementById("emptyState");
+    const mapTooltip = document.getElementById("mapTooltip");
+
+    const detailDate = document.getElementById("detailDate");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailReview = document.getElementById("detailReview");
+    const detailShop = document.getElementById("detailShop");
+    const detailLocation = document.getElementById("detailLocation");
+    const detailFood = document.getElementById("detailFood");
+    const detailSources = document.getElementById("detailSources");
+    const detailNotes = document.getElementById("detailNotes");
+
+    function unique(list) {
+      return Array.from(new Set(list)).sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
+    }
+
+    function compactText(value) {
+      const text = String(value || "").toLowerCase();
+      try {
+        return text.replace(/[^\p{Script=Han}\p{Letter}\p{Number}]+/gu, "");
+      } catch (error) {
+        return text.replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
+      }
+    }
+
+    function isSubsequence(needle, haystack) {
+      let cursor = 0;
+      for (const char of needle) {
+        cursor = haystack.indexOf(char, cursor);
+        if (cursor === -1) return false;
+        cursor += 1;
+      }
+      return true;
+    }
+
+    function matchesSearch(entry) {
+      const tokens = String(state.query || "").trim().split(/\s+/).map(compactText).filter(Boolean);
+      if (!tokens.length) return true;
+      const haystack = entry.searchIndex || compactText([
+        entry.shopName,
+        entry.province,
+        entry.city,
+        entry.addressOrArea,
+        entry.food,
+        entry.videoTitle,
+        entry.tags.join(" ")
+      ].join(" "));
+      entry.searchIndex = haystack;
+      return tokens.every((token) => haystack.includes(token) || (token.length === 1 && isSubsequence(token, haystack)));
+    }
+
+    function distanceKm(from, entry) {
+      const earthKm = 6371;
+      const toRad = (degree) => degree * Math.PI / 180;
+      const dLat = toRad(entry.lat - from.lat);
+      const dLng = toRad(entry.lng - from.lng);
+      const lat1 = toRad(from.lat);
+      const lat2 = toRad(entry.lat);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+      return earthKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(km) {
+      if (!Number.isFinite(km)) return "";
+      if (km < 1) return `${Math.round(km * 1000)} m`;
+      if (km < 100) return `${km.toFixed(1)} km`;
+      return `${Math.round(km)} km`;
+    }
+
+    function updateDistances() {
+      entries.forEach((entry) => {
+        entry.distanceKm = state.userLocation ? distanceKm(state.userLocation, entry) : null;
+      });
+    }
+
+    function activeEntries() {
+      const list = entries.filter((entry) => {
+        const cityMatch = state.city === "全部" || entry.city === state.city;
+        const tagMatch = state.tag === "全部" || entry.tags.includes(state.tag);
+        return cityMatch && tagMatch && matchesSearch(entry);
+      });
+      if (!state.userLocation) return list.sort((a, b) => a.rank - b.rank);
+      return list.sort((a, b) => a.distanceKm - b.distanceKm || a.rank - b.rank);
+    }
+
+    function setSelected(id, scrollDetail = false, userAction = true) {
+      state.selectedId = id;
+      state.userSelected = userAction;
+      render();
+      if (scrollDetail) {
+        document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function renderChips(container, items, current, onPick) {
+      container.innerHTML = "";
+      ["全部", ...items].forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `chip${item === current ? " is-active" : ""}`;
+        button.textContent = item;
+        button.addEventListener("click", () => onPick(item));
+        container.appendChild(button);
+      });
+    }
+
+    function showMapFallback(message) {
+      mapFallback.textContent = message;
+      mapFallback.classList.add("is-visible");
+    }
+
+    function initMap() {
+      if (!window.L) {
+        showMapFallback("在线地图脚本没有加载成功；点位列表和详情仍可使用。");
+        return;
+      }
+
+      foodMap = L.map("foodMap", {
+        zoomControl: true,
+        scrollWheelZoom: true,
+        tap: true
+      }).setView([34.6, 111.0], 4);
+
+      const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors"
+      });
+      tiles.on("tileerror", () => {
+        showMapFallback("在线底图瓦片加载失败；你仍可拖动查看已加载区域，点位列表和详情不受影响。");
+      });
+      tiles.addTo(foodMap);
+
+      L.control.scale({ metric: true, imperial: false }).addTo(foodMap);
+      markerLayer = L.layerGroup().addTo(foodMap);
+      mapReady = true;
+    }
+
+    function markerStyle(entry, selected) {
+      return {
+        radius: selected ? 9 : 7,
+        color: "#fffdf8",
+        weight: 3,
+        fillColor: selected ? "#1b365d" : "#a94335",
+        fillOpacity: 0.96,
+        opacity: 1
+      };
+    }
+
+    function fitMapToList(list) {
+      if (!mapReady || !list.length) return;
+      const fitKey = list.map((entry) => entry.id).join("|");
+      const selected = list.find((entry) => entry.id === state.selectedId);
+
+      if (fitKey !== state.mapFitKey) {
+        state.mapFitKey = fitKey;
+        if (list.length === 1) {
+          foodMap.setView([list[0].lat, list[0].lng], 13, { animate: true });
+        } else {
+          const bounds = L.latLngBounds(list.map((entry) => [entry.lat, entry.lng]));
+          foodMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 11, animate: true });
+        }
+      } else if (selected && selected.id !== state.lastMapSelectedId) {
+        foodMap.panTo([selected.lat, selected.lng], { animate: true });
+      }
+
+      state.lastMapSelectedId = state.selectedId;
+    }
+
+    function renderMapMarkers(list) {
+      if (!mapReady) return;
+      markerLayer.clearLayers();
+      list.forEach((entry) => {
+        const selected = entry.id === state.selectedId;
+        const marker = L.circleMarker([entry.lat, entry.lng], markerStyle(entry, selected));
+        marker.bindTooltip(entry.shopName, {
+          direction: "top",
+          offset: [0, -8],
+          opacity: 1,
+          className: "food-marker-label"
+        });
+        marker.on("click", () => setSelected(entry.id, false));
+        marker.on("mouseover", () => marker.openTooltip());
+        if (selected) marker.openTooltip();
+        marker.addTo(markerLayer);
+      });
+      fitMapToList(list);
+    }
+
+    function renderList(list) {
+      entryList.innerHTML = "";
+      list.forEach((entry) => {
+        const distanceLabel = state.userLocation ? formatDistance(entry.distanceKm) : "";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `entry${entry.id === state.selectedId ? " is-selected" : ""}`;
+        button.innerHTML = `
+          <div class="entry-title">
+            <b>${entry.shopName}</b>
+            <span class="entry-badges">
+              ${distanceLabel ? `<span class="distance-badge">${distanceLabel}</span>` : ""}
+              <span class="badge ${entry.confidence === "高" ? "" : "mid"}">${entry.confidence}</span>
+            </span>
+          </div>
+          <div class="entry-meta">${entry.date} · ${entry.city} · ${entry.food}</div>
+          <div class="entry-quote">${entry.subjectiveReview}</div>
+        `;
+        button.addEventListener("click", () => setSelected(entry.id, true));
+        entryList.appendChild(button);
+      });
+      emptyState.classList.toggle("is-visible", list.length === 0);
+    }
+
+    function renderDetail(entry) {
+      if (!entry) return;
+      const distanceLabel = state.userLocation ? ` · 距你 ${formatDistance(entry.distanceKm)}` : "";
+      mapTooltip.innerHTML = `<b>${entry.shopName}</b><span>${entry.city} · ${entry.food}</span>`;
+      detailDate.textContent = `${entry.date} · ${entry.confidence}置信${distanceLabel}`;
+      detailTitle.textContent = entry.videoTitle;
+      detailReview.textContent = entry.subjectiveReview;
+      detailShop.textContent = entry.shopName;
+      detailLocation.textContent = `${entry.city} · ${entry.addressOrArea}`;
+      detailFood.textContent = entry.food;
+      detailSources.innerHTML = entry.sourceUrls.map((source) => `<a href="${source.url}" target="_blank" rel="noreferrer">${source.label}</a>`).join("");
+      detailNotes.textContent = entry.notes;
+    }
+
+    function updateLocationStatus(message, mode = "") {
+      locationStatus.textContent = message;
+      locationStatus.className = `location-status${mode ? ` ${mode}` : ""}`;
+    }
+
+    function requestUserLocation() {
+      if (!("geolocation" in navigator)) {
+        updateLocationStatus("当前浏览器不支持定位，列表保持默认整理顺序。", "is-warn");
+        return;
+      }
+
+      updateLocationStatus("正在请求位置权限，用于按距离排序。");
+      navigator.geolocation.getCurrentPosition((position) => {
+        state.userLocation = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        };
+        updateDistances();
+        const nearest = activeEntries()[0];
+        if (nearest && !state.userSelected) {
+          state.selectedId = nearest.id;
+        }
+        const accuracy = position.coords.accuracy ? ` · 精度约 ${formatDistance(position.coords.accuracy / 1000)}` : "";
+        updateLocationStatus(`已按你的位置从近到远排序${accuracy}`, "is-ok");
+        render();
+      }, (error) => {
+        state.userLocation = null;
+        updateDistances();
+        const messages = {
+          1: "你没有授予位置权限，列表保持默认整理顺序。",
+          2: "暂时无法获取当前位置，列表保持默认整理顺序。",
+          3: "定位请求超时，列表保持默认整理顺序。"
+        };
+        updateLocationStatus(messages[error.code] || "定位不可用，列表保持默认整理顺序。", "is-warn");
+        render();
+      }, {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 900000
+      });
+    }
+
+    function renderStats() {
+      document.getElementById("statCount").textContent = entries.length;
+      document.getElementById("statCities").textContent = unique(entries.map((entry) => entry.city)).length;
+      document.getElementById("statFoods").textContent = unique(entries.flatMap((entry) => entry.tags)).length;
+    }
+
+    function render() {
+      const list = activeEntries();
+      const visibleIds = new Set(list.map((entry) => entry.id));
+      const selectedVisible = visibleIds.has(state.selectedId);
+      if (!selectedVisible && list.length) state.selectedId = list[0].id;
+      const selected = entries.find((entry) => entry.id === state.selectedId) || entries[0];
+      if (searchInput.value !== state.query) searchInput.value = state.query;
+
+      renderChips(cityFilters, unique(entries.map((entry) => entry.city)), state.city, (city) => {
+        state.city = city;
+        render();
+      });
+      renderChips(foodFilters, unique(entries.flatMap((entry) => entry.tags)), state.tag, (tag) => {
+        state.tag = tag;
+        render();
+      });
+
+      visibleCount.textContent = list.length;
+      emptyState.textContent = state.query ? "没有找到匹配的店名、地点或美食，换个关键词试试。" : "当前筛选没有匹配点位，切回“全部”会更开阔。";
+      renderMapMarkers(list);
+      renderList(list);
+      renderDetail(selected);
+    }
+
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      render();
+    });
+
+    renderStats();
+    initMap();
+    render();
+    requestUserLocation();
+  </script>
+</body>
+</html>
